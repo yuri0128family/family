@@ -1,0 +1,15 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isFamily() {
+      return request.auth != null && request.auth.token.email in [
+        'yuri0128@gmail.com', 'sj.rex.yoon@gmail.com', 'jihoo@example.com', 'sihoo@example.com'
+      ];
+    }
+    match /media/{file} {
+      allow read: if isFamily();
+      allow create: if isFamily() && request.resource.size < 30 * 1024 * 1024;
+      allow delete: if isFamily();
+    }
+  }
+}
