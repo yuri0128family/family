@@ -10,5 +10,5 @@ window.FAMILY_CONFIG = {
     appId: "1:614905792338:web:e8899ab820310877a5dc8b"
   },
   emailDomain: "example.com",
-  names: { "yuri0128": "엄마", "sj.rex.yoon": "아빠", jihoo: "지후", sihoo: "시후" }
+  names: { mom: "엄마", dad: "아빠", jihoo: "지후", sihoo: "시후" }
 };
