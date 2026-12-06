@@ -92,14 +92,37 @@ section[data-v]{display:none}section[data-v].on{display:block}
 .empty{padding:24px;border-radius:22px;border:2px dashed var(--line);background:var(--card);color:var(--soft);text-align:center;font-size:15px}
 </style>
 <main class="wrap">
+<style>
+.dcard{--dc:var(--acc);--dbg:var(--acc2);background:var(--card);border-radius:20px;box-shadow:var(--shadow);margin-top:10px;overflow:hidden}
+.dcard.d1{--dc:var(--skyink);--dbg:var(--sky)}.dcard.d2{--dc:light-dark(#7457c4,#c7b5ff);--dbg:light-dark(#efe9ff,#2f2747)}
+.dch{display:flex;align-items:center;gap:8px;padding:6px 14px;background:var(--dbg);min-height:38px;box-sizing:border-box}
+.dch b{font-family:Jua,sans-serif;font-size:17px;font-weight:400;color:var(--dc);line-height:1}.dch span{font-weight:700;font-size:13px;color:var(--dc);opacity:.8;white-space:nowrap}
+.dch .btn{margin-inline-start:auto;min-height:28px;padding:0 12px;font-size:13px;box-shadow:none}
+.dbody{padding:0 14px 2px}
+.dbody>.ev{background:none;box-shadow:none;border-radius:0;padding:12px 0;border-bottom:1px solid var(--line);grid-template-columns:62px 1fr}
+.dbody .ev .t{color:var(--dc)}
+.dbody>.card{background:none;box-shadow:none;border-radius:0;padding:4px 0;margin:0;border-bottom:1px solid var(--line)}
+.dbody>:last-child{border-bottom:0}
+.dbody .crow .tm{color:var(--dc)}
+.dbody>.empty{border:0;background:none;box-shadow:none;border-radius:0;padding:9px 0;font-size:13px;text-align:start}
+.evs{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:36px;padding:5px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:start;font-size:14px;color:var(--ink)}
+.evs:last-child{border-bottom:0}.evs .tm{font-weight:700;font-size:14px;color:var(--dc);white-space:nowrap}.evs .ti{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.evs .ti small{display:block;font-size:12px;color:var(--soft);overflow:hidden;text-overflow:ellipsis}
+.evs .dt{display:flex;gap:3px}.evs .dt i{width:10px;height:10px;border-radius:50%}.evs.cl .ti{color:var(--soft)}.evs.off .tm,.evs.off .ti{text-decoration:line-through;color:var(--soft)}.evs.off .offb{text-decoration:none}
+#homeMeds .hmed{margin-top:10px}
+#homeMeds .hmed{padding:6px 14px}
+#homeMeds .hm{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 0}#homeMeds .hm+.hm{margin-top:0;padding-top:8px}
+#homeMeds .hmh{flex:1 1 110px;min-width:0;align-items:center;gap:6px}#homeMeds .hmh b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#homeMeds .hmh .who{font-size:0;gap:0}#homeMeds .hmh .who i{width:9px;height:9px}#homeMeds .hmh small{margin-inline-start:0;font-size:12px}
+#homeMeds .dose{margin-top:0;gap:5px;flex-wrap:nowrap}
+#homeMeds .dose button{flex:none;min-height:32px;padding:0 10px;border-radius:99px;font-size:13px;border-width:1px;display:inline-flex;align-items:center;gap:4px}
+#homeMeds .dose button small{display:inline;font-size:11px;opacity:.9}
+
+</style>
 <section data-v="home">
-  <div class="sec-h"><h2>오늘 <small class="hd" id="hToday"></small></h2><button class="btn" data-add="event">일정 추가</button></div>
-  <div class="list" id="homeToday"></div>
+  <div class="dcard d0"><div class="dch"><b>오늘</b><span id="hToday"></span><button class="btn" data-add="event">+ 일정</button></div><div class="dbody" id="homeToday"></div></div>
   <div id="homeMeds"></div>
-  <div class="sec-h"><h2>내일 <small class="hd" id="hTmr"></small></h2></div>
-  <div class="list" id="homeTmr"></div>
-  <div class="sec-h"><h2>모레 <small class="hd" id="hDat"></small></h2></div>
-  <div class="list" id="homeDat"></div>
+  <div class="dcard d1"><div class="dch"><b>내일</b><span id="hTmr"></span></div><div class="dbody" id="homeTmr"></div></div>
+  <div class="dcard d2"><div class="dch"><b>모레</b><span id="hDat"></span></div><div class="dbody" id="homeDat"></div></div>
   <div class="sec-h"><h2>할 일 · 장보기</h2><button class="btn ghost" data-go2="todo">전체 보기</button></div>
   <div class="card tight" id="homeTasks"></div>
 </section>
@@ -387,20 +410,31 @@ const evRow=(e,d,showDate)=>`<button class="ev" data-ev="${esc(e.id)}"><div clas
 const posOf=(r,id)=>{const p=r.pos&&r.pos[id];return Array.isArray(p)?`${+p[0]||50}% ${+p[1]||50}%`:'50% 50%'};
 const recCard=r=>`<button class="rc" data-rec="${esc(r.id)}"><div class="ph">${r.photos&&r.photos.length?`<img alt="" loading="lazy" style="object-position:${posOf(r,r.photos[0])}" src="${blob(r.photos[0])}">`:r.clips&&r.clips.length?`<video muted playsinline preload="metadata" src="${blob(r.clips[0].id)}#t=${(+r.clips[0].s||0)+0.1}" style="width:100%;height:100%;object-fit:cover"></video>`:`<span>${esc((r.tag||'기록').slice(0,2))}</span>`}</div><div class="tx"><b>${esc(r.title)}</b><span>${esc(fmtR(r))}</span><div><span class="tag">${esc(r.tag||'일상')}</span></div></div></button>`;
 
+const dots=ids=>ordered(ids||[]).map(m=>`<i title="${esc(m.name)}" style="background:${esc(m.color)}"></i>`).join('');
+function dayBrief(d,detail){
+  const rows=on(d).map(e=>{const fl=e.fl?{time:e.time}:(e.todayFl||[])[0];const tm=isRange(e)?'기간':(e.time||(fl&&fl.time)||'종일');
+    const sub=detail?[isRange(e)?fmtR(e):'',e.place||'',...(e.todayFl||[]).map(f=>`✈ ${f.kind==='back'?'오는 편':'가는 편'} ${f.from||'?'} → ${f.to||'?'}`)].filter(Boolean).join(' · '):'';
+    return {k:(/\d/.test(tm)?tm:(tm==='기간'?'00':'01')),h:`<button class="evs" data-ev="${esc(e.id)}"><span class="tm">${esc(tm)}</span><span class="ti">${fl?'✈ ':''}${esc(e.fl?e.title.split(' · ').slice(1).join(' · ')||e.title:e.title)}${sub?`<small>${esc(sub)}</small>`:''}</span><span class="dt">${dots(e.who)}</span></button>`}});
+  const wi=wdIdx(d),g=[];
+  (typeof tt!=='undefined'?tt:[]).filter(x=>x.day===wi&&x.start).forEach(x=>{const k=x.start+'|'+x.name;let o=g.find(y=>y.k===k);if(!o)g.push(o={k,start:x.start,name:x.name,who:[],off:[]});o.who.push(x.who);if((x.off||[]).includes(d))o.off.push(x.who)});
+  g.forEach(o=>{const all=o.off.length===o.who.length;rows.push({k:o.start,h:`<div class="evs cl${all?' off':''}"><span class="tm">${esc(o.start)}</span><span class="ti">${esc(o.name)}${o.off.length?' <em class="offb">'+(all?'휴강':esc(ordered(o.off).map(m=>m.name).join(','))+' 휴강')+'</em>':''}</span><span class="dt">${dots(o.who)}</span></div>`})});
+  rows.sort((a,b)=>a.k.localeCompare(b.k));
+  return rows.map(r=>r.h).join('')||'<div class="empty">일정 없음</div>';
+}
 function dayBlock(d){
   const ev=on(d).map(e=>evRow(e,d,false)).join(''),wi=wdIdx(d),g=[];
   (typeof tt!=='undefined'?tt:[]).filter(x=>x.day===wi&&x.start).forEach(x=>{const k=x.start+'|'+x.name;let o=g.find(y=>y.k===k);if(!o)g.push(o={k,start:x.start,name:x.name,who:[],off:[]});o.who.push(x.who);if((x.off||[]).includes(d))o.off.push(x.who)});
   g.sort((a,b)=>a.start.localeCompare(b.start));
   const cls=g.length?`<div class="card tight cls">${g.map(o=>`<div class="crow${o.off.length===o.who.length?' off':''}"><span class="tm">${esc(o.start)}</span><span>${esc(o.name)}${o.off.length===o.who.length?' <em class="offb">휴강</em>':o.off.length?` <em class="offb">${esc(ordered(o.off).map(m=>m.name).join(','))} 휴강</em>`:''}</span><span class="ws">${ordered(o.who).map(m=>`<span class="who"><i style="background:${esc(m.color)}"></i>${esc(m.name)}</span>`).join('')}</span></div>`).join('')}</div>`:'';
-  return ev+cls||'<div class="empty">일정이 없어요.</div>';
+  return ev+cls||'<div class="empty">일정 없음</div>';
 }
 function renderHome(){
   const t=new Date(),T=ymd(t),M=ymd(new Date(t.getFullYear(),t.getMonth(),t.getDate()+1)),A=ymd(new Date(t.getFullYear(),t.getMonth(),t.getDate()+2));
   $('#hToday').textContent=fmt(T);$('#hTmr').textContent=fmt(M);
-  $('#homeToday').innerHTML=dayBlock(T);
+  $('#homeToday').innerHTML=dayBrief(T,true);
   {const ms=(typeof meds!=='undefined'?meds:[]).filter(m=>activeMed(m,T));
    $('#homeMeds').innerHTML=ms.length?`<div class="card hmed">${ms.map(m=>{const mb=member(m.who),pd=+m.perDay||1,logs=Array.isArray(m.logs)?m.logs:[],n=logs.filter(l=>l.d===T).length;
-     return `<div class="hm"><div class="hmh"><b>${esc(m.name)}</b>${mb?`<span class="who"><i style="background:${esc(mb.color)}"></i>${esc(mb.name)}</span>`:''}<small>${n}/${pd}</small></div><div class="dose">${DOSE[pd].map((nm,i)=>{const l=logs.find(x=>x.d===T&&x.i===i),t=l?new Date(l.at):null;return `<button data-dose="${esc(m.id)}" data-i="${i}" aria-pressed="${!!l}" ${canWrite?'':'disabled'}>${nm}${t?`<small>${pad(t.getHours())}:${pad(t.getMinutes())}</small>`:''}</button>`}).join('')}</div></div>`}).join('')}</div>`:'';}$('#homeTmr').innerHTML=dayBlock(M);$('#hDat').textContent=fmt(A);$('#homeDat').innerHTML=dayBlock(A);
+     return `<div class="hm"><div class="hmh"><b>${esc(m.name)}</b>${mb?`<span class="who"><i style="background:${esc(mb.color)}"></i>${esc(mb.name)}</span>`:''}<small>${n}/${pd}</small></div><div class="dose">${DOSE[pd].map((nm,i)=>{const l=logs.find(x=>x.d===T&&x.i===i),t=l?new Date(l.at):null;return `<button data-dose="${esc(m.id)}" data-i="${i}" aria-pressed="${!!l}" ${canWrite?'':'disabled'}>${nm}${t?`<small>${pad(t.getHours())}:${pad(t.getMinutes())}</small>`:''}</button>`}).join('')}</div></div>`}).join('')}</div>`:'';}$('#homeTmr').innerHTML=dayBrief(M);$('#hDat').textContent=fmt(A);$('#homeDat').innerHTML=dayBrief(A);
   const op=tasks.filter(x=>!x.done),td=op.filter(x=>x.type==='todo').sort((a,b)=>((a.due||'9999')+(a.createdAt||0)).localeCompare((b.due||'9999')+(b.createdAt||0))),sh=op.filter(x=>x.type==='shop');
   const rows=td.slice(0,5).map(x=>{const m=member(x.who),late=x.due&&x.due<T;return `<button class="hrow" data-go2="todo"><i></i><span>${esc(x.text)}</span><small class="${late?'late':''}">${m?esc(m.name)+' ':''}${x.due?(x.due===T?'오늘':x.due===M?'내일':esc(fmt(x.due)))+(late?' 지남':''):''}</small></button>`});
   if(td.length>5)rows.push(`<button class="hrow" data-go2="todo"><i style="border:0"></i><span class="help">할 일 ${td.length-5}개 더</span></button>`);
